@@ -1,0 +1,175 @@
+@baseUrl = http://localhost:3000
+
+### Создание ресурса: конференц-зал
+POST {{baseUrl}}/api/resources
+Content-Type: application/json
+
+{
+    "name": "Конференц-зал Альфа",
+    "type": "Помещение",
+    "description": "Большой зал с проектором на 3 этаже",
+    "responsiblePersonEmail": "boss@company.com"
+}
+
+### Создание ресурса: фотограф
+POST {{baseUrl}}/api/resources
+Content-Type: application/json
+
+{
+    "name": "Фотограф Иван",
+    "type": "Сотрудник",
+    "description": "Корпоративный фотограф",
+    "responsiblePersonEmail": "hr@company.com"
+}
+
+### Создание ресурса: проектор
+POST {{baseUrl}}/api/resources
+Content-Type: application/json
+
+{
+    "name": "Переносной проектор",
+    "type": "Оборудование",
+    "description": "Проектор с HDMI",
+    "responsiblePersonEmail": "office@company.com"
+}
+
+### Ошибка: некорректный email ответственного (ожидается 400)
+POST {{baseUrl}}/api/resources
+Content-Type: application/json
+
+{
+    "name": "Тестовый ресурс",
+    "type": "Оборудование",
+    "responsiblePersonEmail": "not-an-email"
+}
+
+### Ошибка: недопустимый тип ресурса (ожидается 400)
+POST {{baseUrl}}/api/resources
+Content-Type: application/json
+
+{
+    "name": "Тестовый ресурс",
+    "type": "room",
+    "responsiblePersonEmail": "boss@company.com"
+}
+
+### Ошибка: не заполнено обязательное поле (ожидается 400)
+POST {{baseUrl}}/api/resources
+Content-Type: application/json
+
+{
+    "type": "Оборудование",
+    "responsiblePersonEmail": "boss@company.com"
+}
+
+### Получение всех ресурсов
+GET {{baseUrl}}/api/resources
+
+### Получение ресурса по id
+GET {{baseUrl}}/api/resources/1
+
+### Редактирование ресурса: смена ответственного
+PUT {{baseUrl}}/api/resources/1
+Content-Type: application/json
+
+{
+    "responsiblePersonEmail": "office@company.com"
+}
+
+### Бронирование: планерка 15 мая 2026 с 10:00 до 12:00 (id = 1)
+POST {{baseUrl}}/api/bookings
+Content-Type: application/json
+
+{
+    "ResourceId": 1,
+    "title": "Планерка отдела маркетинга",
+    "bookedByEmail": "manager@company.com",
+    "participants": "dev1@company.com, designer@company.com",
+    "startTime": "2026-05-15T10:00:00",
+    "endTime": "2026-05-15T12:00:00"
+}
+
+### Конфликт: тот же зал с 11:00 до 13:00 (ожидается 409)
+POST {{baseUrl}}/api/bookings
+Content-Type: application/json
+
+{
+    "ResourceId": 1,
+    "title": "Собеседование",
+    "bookedByEmail": "hr@company.com",
+    "startTime": "2026-05-15T11:00:00",
+    "endTime": "2026-05-15T13:00:00"
+}
+
+### Бронирование в свободное время: 14:00 - 16:00 (id = 2)
+POST {{baseUrl}}/api/bookings
+Content-Type: application/json
+
+{
+    "ResourceId": 1,
+    "title": "Собеседование",
+    "bookedByEmail": "hr@company.com",
+    "participants": "dev1@company.com",
+    "startTime": "2026-05-15T14:00:00",
+    "endTime": "2026-05-15T16:00:00"
+}
+
+### Ошибка: время окончания раньше начала (ожидается 400)
+POST {{baseUrl}}/api/bookings
+Content-Type: application/json
+
+{
+    "ResourceId": 1,
+    "title": "Ошибочная бронь",
+    "bookedByEmail": "manager@company.com",
+    "startTime": "2026-05-15T18:00:00",
+    "endTime": "2026-05-15T17:00:00"
+}
+
+### Ошибка: несуществующий ресурс (ожидается 404)
+POST {{baseUrl}}/api/bookings
+Content-Type: application/json
+
+{
+    "ResourceId": 999,
+    "title": "Тест",
+    "bookedByEmail": "manager@company.com",
+    "startTime": "2026-05-15T10:00:00",
+    "endTime": "2026-05-15T11:00:00"
+}
+
+### Ошибка: неизвестный маршрут (ожидается 404)
+GET {{baseUrl}}/api/unknown
+
+### Расписание ресурса на день
+GET {{baseUrl}}/api/bookings?resourceId=1&date=2026-05-15
+
+### Расписание за период
+GET {{baseUrl}}/api/bookings?from=2026-05-01T00:00:00&to=2026-05-31T23:59:59
+
+### Свободные интервалы ресурса на день
+GET {{baseUrl}}/api/resources/1/availability?date=2026-05-15
+
+### Получение брони по id
+GET {{baseUrl}}/api/bookings/1
+
+### Изменение брони: перенос на 09:00 - 11:00 (письмо об изменении)
+PUT {{baseUrl}}/api/bookings/1
+Content-Type: application/json
+
+{
+    "startTime": "2026-05-15T09:00:00",
+    "endTime": "2026-05-15T11:00:00"
+}
+
+### Скачивание файла календаря для одной брони
+GET {{baseUrl}}/api/bookings/1/ics
+
+### Календарь пользователя (лента .ics для синхронизации)
+GET {{baseUrl}}/api/users/dev1@company.com/calendar.ics
+
+### Отмена брони (письмо об отмене)
+DELETE {{baseUrl}}/api/bookings/2
+
+### Удаление ресурса
+DELETE {{baseUrl}}/api/resources/3
