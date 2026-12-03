@@ -20,7 +20,7 @@ const WORK_START_HOUR = 8;
 const WORK_END_HOUR = 20;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const RESOURCE_FIELDS = ['name', 'type', 'description', 'responsiblePersonEmail'];
-const BOOKING_FIELDS = ['title', 'bookedByEmail', 'participants', 'startTime', 'endTime'];
+const BOOKING_FIELDS = ['ResourceId', 'title', 'bookedByEmail', 'participants', 'startTime', 'endTime'];
 
 const FIELD_NAMES = {
     name: 'Название ресурса',
